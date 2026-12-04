@@ -1,0 +1,42 @@
+
+name: ReviewForge Performance Benchmark
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout benchmark repository
+        uses: actions/checkout@v4
+
+      - name: Checkout ReviewForge
+        uses: actions/checkout@v4
+        with:
+          repository: nitin-devx/ReviewForge
+          ref: feat/performance-benchmarks
+          path: .reviewforge
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install ReviewForge dependencies
+        working-directory: .reviewforge
+        run: npm ci
+
+      - name: Execute ReviewForge benchmark
+        working-directory: .reviewforge
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node src/index.js
